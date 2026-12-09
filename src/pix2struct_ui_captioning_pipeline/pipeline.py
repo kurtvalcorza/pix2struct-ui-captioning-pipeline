@@ -421,7 +421,10 @@ class Pix2StructWidgetCaptioningPipeline:
 
         resolved_device = device or ("cuda:0" if torch.cuda.is_available() else "cpu")
         processor = Pix2StructProcessor.from_pretrained(location, **common)
-        model = Pix2StructForConditionalGeneration.from_pretrained(location, dtype=torch.float32, **common)
+        # transformers 5.x defaults Pix2Struct to sdpa; eager reproduces the 4.57.6 training numerics.
+        model = Pix2StructForConditionalGeneration.from_pretrained(
+            location, dtype=torch.float32, attn_implementation="eager", **common
+        )
         return cls._from_model(model, processor, resolved_device, source)
 
     @classmethod
